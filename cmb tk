@@ -1,0 +1,32 @@
+import time
+import requests
+
+USER_KEY = "49ye6cp76jccsozy8j6b7хba7g2ar7"
+API_TOKEN = "ax1nzkwmh8b4ywuynfnp15161dfhj9"
+URL = "https://fanclub-funderful.tokyodisneyresort.jp/event/15092/module/ticket/405293"
+
+notified = False
+
+def send_push(message):
+    requests.post("https://api.pushover.net/1/messages.json", data={
+        "token": API_TOKEN,
+        "user": USER_KEY,
+        "message": message
+    })
+
+while True:
+    try:
+        res = requests.get(URL)
+        text = res.text
+
+        if "受付中" in text:
+            if not notified:
+                send_push("🚨チケット復活！クラブマウスビート")
+                notified = True
+        else:
+            notified = False
+
+    except Exception as e:
+        print(e)
+
+    time.sleep(30)
